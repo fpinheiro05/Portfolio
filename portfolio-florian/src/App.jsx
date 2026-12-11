@@ -56,36 +56,50 @@ const competencies = [
 
 const competencyByCode = Object.fromEntries(competencies.map((c) => [c.code, c]));
 
-// `evidence` (facultatif) : une phrase par compétence qui explique CE QUE le projet
-// démontre concrètement (ex. C4 : « Modélisation MCD/MLD et requêtes SQL pour le
-// suivi des stocks »). Quand elle est renseignée, elle s'affiche dans les deux lectures.
+// `evidence` : une phrase par compétence qui explique ce que le projet démontre
+// concrètement. Elle s'affiche dans les deux lectures (par compétences et par projets).
 const projects = [
   {
-    name: "BatailleNavale",
+    name: "Bataille Navale",
     description:
       "Jeu de bataille navale en Java : placement des navires, tours de jeu et détection de victoire, jouable en console.",
-    tags: ["Java", "Jeu", "Logique"],
+    tags: ["Java"],
     url: `${GITHUB_URL}/BatailleNavale`,
     competencies: ["C1", "C5", "C6"],
-    evidence: {},
+    evidence: {
+      C1: "Développement d'un jeu en Java, jouable sur la console du terminal.",
+      C5: "Suivi du projet avec Trello.",
+      C6: "Travail en binôme.",
+    },
   },
   {
     name: "Terraria-Like",
     description:
       "Projet de SAE des semestres 2 et 3 : un jeu vidéo 2D en Java, inspiré de Terraria.",
-    tags: ["Java", "SAE S2 / S3", "Jeu"],
+    tags: ["Java"],
     url: `${GITHUB_URL}/Terraria-Like`,
     competencies: ["C1", "C2", "C5", "C6"],
-    evidence: {},
+    evidence: {
+      C1: "Développement d'un jeu vidéo en 2D en Java, du style Terraria.",
+      C2: "Implémentation d'un algorithme BFS, pour le mouvement des PNJ.",
+      C5: "Suivi du projet via Trello, Github, et une réunion sur l'avancée du projet chaque semaine.",
+      C6: "Travail en équipe de 3.",
+    },
   },
   {
-    name: "SiteWebBuvetteAssociative",
+    name: "Site Web d'une Buvette Associative",
     description:
-      "SAE de développement web du semestre 3 : site de gestion pour la buvette d'une association.",
-    tags: ["PHP", "SAE S3", "Web"],
+      "Projet de SAE de semestre 3 : site de gestion pour une buvette associative.",
+    tags: ["PHP"],
     url: `${GITHUB_URL}/SiteWebBuvetteAssociative`,
     competencies: ["C1", "C2", "C4", "C5", "C6"],
-    evidence: {},
+    evidence: {
+      C1: "Développement d'un site de gestion pour la buvette d'une association.",
+      C2: "Refactoring des méthodes et fonctions dans le code.",
+      C4: "Mise en place d'une base de données avec phpMyAdmin.",
+      C5: "Suivi du projet avec Trello, Github, et une réunion chaque semaine.",
+      C6: "Travail en équipe de 3.",
+    },
   },
 ];
 
