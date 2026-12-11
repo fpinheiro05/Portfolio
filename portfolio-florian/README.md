@@ -1,16 +1,34 @@
-# React + Vite
+# Portfolio — Florian PINHEIRO
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfolio de BUT Informatique (parcours Administration, gestion et exploitation des données) :
+compétences, projets et SAE, avec une double lecture par compétences ou par projets.
 
-Currently, two official plugins are available:
+En ligne : https://fpinheiro05.github.io/Portfolio/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+React 19, Vite, Tailwind CSS v4, icônes lucide-react.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Commandes
 
-## Expanding the ESLint configuration
+```bash
+npm install       # installer les dépendances
+npm run dev       # serveur de développement
+npm run build     # build de production dans dist/
+npm run preview   # prévisualiser le build
+npm run deploy    # build + publication sur GitHub Pages (branche gh-pages)
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Modifier le contenu
+
+Tout le contenu est dans `src/App.jsx`, en haut du fichier :
+
+- `competencies` : les compétences du BUT ;
+- `projects` : les projets, leurs tags et les compétences mobilisées. Le champ `evidence`
+  permet d'ajouter, par compétence, une phrase sur ce que le projet démontre concrètement ;
+- `education` : le parcours de formation.
+
+Le CV se trouve dans `public/CV_Florian_PINHEIRO.pdf`.
+
+Le site est servi sous `/Portfolio/` : ce sous-chemin est déclaré par `base` dans
+`vite.config.js`. Si le dépôt est renommé, il faut le mettre à jour.

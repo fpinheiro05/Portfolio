@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Mail, ArrowUpRight, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Mail, ArrowUpRight, Download, ArrowUp } from "lucide-react";
 
 function GithubIcon({ size = 16, className = "" }) {
   return (
@@ -15,6 +15,11 @@ function GithubIcon({ size = 16, className = "" }) {
     </svg>
   );
 }
+
+const GITHUB_URL = "https://github.com/fpinheiro05";
+const EMAIL = "fpinheiro.pro@gmail.com";
+// BASE_URL vaut "/Portfolio/" en production (voir vite.config.js).
+const CV_URL = `${import.meta.env.BASE_URL}CV_Florian_PINHEIRO.pdf`;
 
 const competencies = [
   {
@@ -49,48 +54,38 @@ const competencies = [
   },
 ];
 
+const competencyByCode = Object.fromEntries(competencies.map((c) => [c.code, c]));
+
+// `evidence` (facultatif) : une phrase par compétence qui explique CE QUE le projet
+// démontre concrètement (ex. C4 : « Modélisation MCD/MLD et requêtes SQL pour le
+// suivi des stocks »). Quand elle est renseignée, elle s'affiche dans les deux lectures.
 const projects = [
   {
     name: "BatailleNavale",
     description:
       "Jeu de bataille navale en Java : placement des navires, tours de jeu et détection de victoire, jouable en console.",
     tags: ["Java", "Jeu", "Logique"],
-    url: "https://github.com/fpinheiro05/BatailleNavale",
+    url: `${GITHUB_URL}/BatailleNavale`,
     competencies: ["C1", "C5", "C6"],
-    notes: {
-      C1: "Réaliser un développement d'application",
-      C5: "Conduire un projet",
-      C6: "Collaborer au sein d'une équipe informatique",
-    },
+    evidence: {},
   },
   {
     name: "Terraria-Like",
     description:
-      "Projet de SAE des semestres 2 et 3 : un jeu videp 2D en Java, inspiré de Terraria.",
+      "Projet de SAE des semestres 2 et 3 : un jeu vidéo 2D en Java, inspiré de Terraria.",
     tags: ["Java", "SAE S2 / S3", "Jeu"],
-    url: "https://github.com/fpinheiro05/Terraria-Like",
+    url: `${GITHUB_URL}/Terraria-Like`,
     competencies: ["C1", "C2", "C5", "C6"],
-    notes: {
-      C1: "Réaliser un développement d'application",
-      C2: "Optimiser des applications",
-      C5: "Conduire un projet",
-      C6: "Collaborer au sein d'une équipe informatique",
-    },
+    evidence: {},
   },
   {
     name: "SiteWebBuvetteAssociative",
     description:
       "SAE de développement web du semestre 3 : site de gestion pour la buvette d'une association.",
     tags: ["PHP", "SAE S3", "Web"],
-    url: "https://github.com/fpinheiro05/SiteWebBuvetteAssociative",
+    url: `${GITHUB_URL}/SiteWebBuvetteAssociative`,
     competencies: ["C1", "C2", "C4", "C5", "C6"],
-    notes: {
-      C1: "Réaliser un développement d'application",
-      C2: "Optimiser des applications",
-      C4: "Gérer des données de l'information",
-      C5: "Conduire un projet",
-      C6: "Collaborer au sein d'une équipe informatique",
-    },
+    evidence: {},
   },
 ];
 
@@ -99,6 +94,7 @@ const education = [
     period: "2024 — 2027",
     title: "BUT Informatique",
     institution: "IUT de Montreuil — Université Paris 8",
+    details: ["Parcours Administration, gestion et exploitation des données"],
   },
   {
     period: "2024",
@@ -107,316 +103,393 @@ const education = [
   },
 ];
 
-function useScrollTo() {
-  return (id) => (e) => {
-    e.preventDefault();
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+const navItems = [
+  { label: "À propos", target: "about" },
+  { label: "Formation", target: "formation" },
+  { label: "Compétences", target: "portfolio", view: "competencies" },
+  { label: "Projets", target: "portfolio", view: "projects" },
+  { label: "Contact", target: "contact" },
+];
+
+const sectionIds = ["about", "formation", "portfolio", "contact"];
+
+function scrollToId(id) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/** Renvoie l'id de la section actuellement visible, pour surligner le menu. */
+function useActiveSection(ids) {
+  const [active, setActive] = useState(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) setActive(visible[0].target.id);
+      },
+      // Une section est « active » quand elle occupe la zone haute de l'écran.
+      { rootMargin: "-30% 0px -60% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+
+  return active;
+}
+
+const sectionClass = "mx-auto max-w-[1040px] scroll-mt-20 px-5 py-12 sm:px-7 sm:py-16";
+const sectionTitleClass = "mb-6 text-xl font-semibold tracking-tight sm:text-2xl";
 const tagClass =
   "inline-flex items-center whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-xs text-ink";
 const tagAccentClass =
   "inline-flex items-center whitespace-nowrap rounded-full border border-accent px-2.5 py-1 font-mono text-xs font-medium text-accent";
+const primaryButtonClass =
+  "inline-flex items-center gap-2 rounded-[3px] border border-ink bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:border-accent hover:bg-accent";
+const secondaryButtonClass =
+  "inline-flex items-center gap-2 rounded-[3px] border border-ink px-4 py-2.5 text-sm font-medium transition-colors hover:bg-ink hover:text-paper";
 
 export default function Portfolio() {
-  const scrollTo = useScrollTo();
   const [view, setView] = useState("competencies");
+  const activeSection = useActiveSection(sectionIds);
 
-  const goToView = (id, nextView) => (e) => {
+  const onNavClick = (item) => (e) => {
     e.preventDefault();
-    setView(nextView);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    if (item.view) setView(item.view);
+    scrollToId(item.target);
   };
+
+  const isNavActive = (item) =>
+    activeSection === item.target && (!item.view || item.view === view);
 
   return (
     <div className="min-h-screen bg-paper font-display leading-relaxed text-ink">
-      <div className="mx-auto max-w-[1040px] px-5 sm:px-7">
-        <nav className="flex items-center justify-between py-6 sm:py-7">
-          <span className="font-mono text-sm font-semibold">FP</span>
-          <div className="flex gap-4 text-xs text-muted sm:gap-7 sm:text-sm">
-            <a className="hover:text-ink" href="#about" onClick={scrollTo("about")}>
-              À propos
-            </a>
-            <a className="hover:text-ink" href="#formation" onClick={scrollTo("formation")}>
-              Formation
-            </a>
-            <a
-              className="hover:text-ink"
-              href="#portfolio"
-              onClick={goToView("portfolio", "competencies")}
-            >
-              Compétences
-            </a>
-            <a
-              className="hover:text-ink"
-              href="#portfolio"
-              onClick={goToView("portfolio", "projects")}
-            >
-              Projets
-            </a>
-            <a className="hover:text-ink" href="#contact" onClick={scrollTo("contact")}>
-              Contact
-            </a>
-          </div>
-        </nav>
-      </div>
-
-      <hr className="border-line" />
-
-      <header className="mx-auto max-w-[1040px] px-5 sm:px-7">
-        <div className="motion-reduce:animate-none max-w-full animate-rise py-10 sm:py-14 md:max-w-2xl md:py-16">
-          <h1 className="mb-2 text-3xl font-bold tracking-tight sm:text-4xl md:text-[44px]">
-            Florian PINHEIRO
-          </h1>
-          <p className="mb-5 text-base font-medium text-accent sm:text-lg">
-            Étudiant en BUT Informatique — Parcours Administration, gestion et exploitation des données
-          </p>
-          <p className="mb-7 max-w-xl text-sm text-muted sm:text-base">
-            En recherche d'un stage de 12 à 16 semaines, débutant en Mars.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a
-              className="inline-flex items-center gap-2 rounded-[3px] border border-ink bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:border-accent hover:bg-accent"
-              href="https://github.com/fpinheiro05"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <GithubIcon size={16} /> Voir mon GitHub
-            </a>
-            <a
-              className="inline-flex items-center gap-2 rounded-[3px] border border-ink px-4 py-2.5 text-sm font-medium transition-colors hover:bg-ink hover:text-paper"
-              href="#contact"
-              onClick={scrollTo("contact")}
-            >
-              <Mail size={16} /> Me contacter
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <hr className="border-line" />
-
-      <section
-        id="about"
-        className="mx-auto max-w-[1040px] scroll-mt-6 px-5 py-10 sm:px-7 sm:py-14"
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
       >
-        <h2 className="mb-5 text-xl font-semibold sm:text-2xl">À propos</h2>
-        <div className="space-y-4 text-sm sm:text-base">
-          <p className="max-w-2xl">
-            Je suis étudiant en 3e année de BUT Informatique, parcours « Administration, gestion et
-            exploitation des données ». Cette formation prépare en particulier aux métiers
-            d'administrateur de bases de données et de gestionnaire de grandes masses de
-            données, notament au métier de Data Engineer.
-          </p>
-          <p className="max-w-2xl">
-            Ce portfolio présente mes compétences de BUT au prisme des
-            projets et SAE réalisés durant les 3 dernières années, avec une double lecture : par
-            compétences, ou par projets.
-          </p>
-        </div>
-      </section>
+        Aller au contenu
+      </a>
 
-      <hr className="border-line" />
-
-      <section
-        id="formation"
-        className="mx-auto max-w-[1040px] scroll-mt-6 px-5 py-10 sm:px-7 sm:py-14"
+      <nav
+        aria-label="Navigation principale"
+        className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur"
       >
-        <div className="mb-8 flex items-center gap-3">
-          <h2 className="text-xl font-semibold sm:text-2xl">Formation</h2>
-        </div>
-        <div className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
-          {education.map((edu) => (
-            <div className="relative" key={edu.title}>
-              <span className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[41px]" />
-              <span className="font-mono text-sm font-semibold text-accent">
-                {edu.period}
-              </span>
-              <h3 className="mt-1 text-lg font-semibold sm:text-xl">{edu.title}</h3>
-              <p className="mt-1 text-sm text-muted">{edu.institution}</p>
-              {edu.details && (
-                <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
-                  {edu.details.map((d) => (
-                    <li className="flex gap-2" key={d}>
-                      <span className="text-accent">•</span>
-                      <span>{d}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <hr className="border-line" />
-
-      <section
-        id="portfolio"
-        className="mx-auto max-w-[1040px] scroll-mt-6 px-5 py-10 sm:px-7 sm:py-14"
-      >
-        <h2 className="mb-2 text-xl font-semibold sm:text-2xl">Compétences &amp; projets</h2>
-        <p className="mb-7 max-w-xl text-sm text-muted">
-          Portfolio de troisième année, parcours C — double lecture des compétences
-          mobilisées dans mes projets.
-        </p>
-
-        <div
-          className="mb-7 inline-flex overflow-hidden rounded-[3px] border border-ink text-xs sm:text-sm"
-          role="group"
-          aria-label="Choisir la lecture du portfolio"
-        >
-          <button
-            type="button"
-            aria-pressed={view === "competencies"}
-            onClick={() => setView("competencies")}
-            className={`px-3 py-2 font-medium sm:px-4 ${
-              view === "competencies" ? "bg-ink text-paper" : "bg-paper text-ink"
-            }`}
+        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="hidden shrink-0 font-mono text-sm font-semibold sm:block"
+            aria-label="Retour en haut de page"
           >
-            Lecture par compétences
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === "projects"}
-            onClick={() => setView("projects")}
-            className={`border-l border-ink px-3 py-2 font-medium sm:px-4 ${
-              view === "projects" ? "bg-ink text-paper" : "bg-paper text-ink"
-            }`}
-          >
-            Lecture par projets
-          </button>
-        </div>
-
-        {view === "competencies" && (
-          <div className="flex flex-col gap-px">
-            {competencies.map((c) => {
-              const evidence = projects.filter((p) => p.competencies.includes(c.code));
+            FP
+          </a>
+          <div className="-mx-1 flex w-full justify-between overflow-x-auto text-xs text-muted sm:mx-0 sm:w-auto sm:justify-end sm:gap-3 sm:text-sm">
+            {navItems.map((item) => {
+              const active = isNavActive(item);
               return (
-                <div
-                  className="mb-px rounded-[4px] border border-line p-5 sm:p-6"
-                  key={c.code}
+                <a
+                  key={item.label}
+                  href={`#${item.target}`}
+                  onClick={onNavClick(item)}
+                  aria-current={active ? "location" : undefined}
+                  className={`whitespace-nowrap rounded-[3px] px-1 py-1 transition-colors sm:px-2 hover:text-ink ${
+                    active ? "bg-surface-hover text-ink" : ""
+                  }`}
                 >
-                  <div className="mb-1.5 flex flex-wrap items-baseline gap-3">
-                    <span className="font-mono text-[13px] font-medium text-accent">
-                      {c.code}
-                    </span>
-                    <span className="text-base font-semibold sm:text-[17px]">
-                      {c.title}
-                    </span>
-                  </div>
-                  <p className="mb-4 max-w-2xl text-[13px] text-muted sm:text-sm">
-                    {c.description}
-                  </p>
-                  <div className="flex flex-col gap-3">
-                    {evidence.map((p) => (
-                      <div className="border-t border-line pt-3" key={p.name}>
-                        <a
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent"
-                          href={p.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {p.name} <ArrowUpRight size={14} />
-                        </a>
-                        <p className="mt-1 text-[13px] italic text-accent-warm">
-                          {p.notes[c.code]}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                  {item.label}
+                </a>
               );
             })}
           </div>
-        )}
+        </div>
+      </nav>
 
-        {view === "projects" && (
-          <div className="flex flex-col gap-px overflow-hidden rounded-[4px] border border-line bg-line">
-            {projects.map((p) => (
-              <div className="bg-paper p-5 sm:p-6" key={p.name}>
-                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
-                  <div>
-                    <p className="mb-1.5 flex items-center gap-1.5 font-mono text-base font-semibold">
-                      {p.name}
-                    </p>
-                    <p className="mb-3 max-w-xl text-sm text-muted">{p.description}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {p.tags.map((t) => (
-                        <span className={tagClass} key={t}>
-                          {t}
+      <main id="main">
+        <header id="top" className="mx-auto max-w-[1040px] px-5 sm:px-7">
+          <div className="max-w-full animate-rise py-12 sm:py-16 md:max-w-2xl md:py-20">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Disponible pour un stage à partir de mars 2027
+            </p>
+            <h1 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl md:text-[44px]">
+              Florian PINHEIRO
+            </h1>
+            <p className="mb-5 text-base font-medium text-accent sm:text-lg">
+              Étudiant en BUT Informatique — Parcours Administration, gestion et exploitation des
+              données
+            </p>
+            <p className="mb-8 max-w-xl text-sm text-muted sm:text-base">
+              Je recherche un stage de 12 à 16 semaines à partir de mars, idéalement autour de la
+              donnée : bases de données, data engineering, développement d'applications.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a className={primaryButtonClass} href={CV_URL} download>
+                <Download size={16} aria-hidden="true" /> Télécharger mon CV
+              </a>
+              <a
+                className={secondaryButtonClass}
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <GithubIcon size={16} /> GitHub
+              </a>
+              <a
+                className={secondaryButtonClass}
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToId("contact");
+                }}
+              >
+                <Mail size={16} aria-hidden="true" /> Me contacter
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <hr className="border-line" />
+
+        <section id="about" className={sectionClass}>
+          <h2 className={sectionTitleClass}>À propos</h2>
+          <div className="space-y-4 text-sm sm:text-base">
+            <p className="max-w-2xl">
+              Je suis étudiant en 3e année de BUT Informatique, parcours « Administration, gestion et
+              exploitation des données ». Cette formation prépare en particulier aux métiers
+              d'administrateur de bases de données et de gestionnaire de grandes masses de données,
+              notamment au métier de Data Engineer.
+            </p>
+            <p className="max-w-2xl">
+              Ce portfolio présente mes compétences de BUT à travers les projets et SAE réalisés
+              durant les trois dernières années, avec une double lecture : par compétences, ou par
+              projets.
+            </p>
+          </div>
+        </section>
+
+        <hr className="border-line" />
+
+        <section id="formation" className={sectionClass}>
+          <h2 className={`${sectionTitleClass} mb-8`}>Formation</h2>
+          <ol className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
+            {education.map((edu) => (
+              <li className="relative" key={edu.title}>
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[43px]"
+                />
+                <span className="font-mono text-sm font-semibold text-accent">{edu.period}</span>
+                <h3 className="mt-1 text-lg font-semibold sm:text-xl">{edu.title}</h3>
+                <p className="mt-1 text-sm text-muted">{edu.institution}</p>
+                {edu.details && (
+                  <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
+                    {edu.details.map((d) => (
+                      <li className="flex gap-2" key={d}>
+                        <span className="text-accent" aria-hidden="true">
+                          •
                         </span>
-                      ))}
-                      {p.competencies.map((code) => (
-                        <span className={tagAccentClass} key={code}>
-                          {code}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <a
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-line transition-colors hover:border-accent hover:text-accent sm:h-[34px] sm:w-[34px]"
-                    href={p.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Voir ${p.name} sur GitHub`}
-                  >
-                    <ArrowUpRight size={16} />
-                  </a>
-                </div>
-                <div className="mt-3.5 flex flex-col gap-1.5 border-t border-line pt-3.5">
-                  {p.competencies.map((code) => (
-                    <p className="text-[13px] italic text-accent-warm" key={code}>
-                      <span className="mr-1.5 font-semibold not-italic text-ink">
-                        {code}
-                      </span>
-                      {p.notes[code]}
-                    </p>
-                  ))}
-                </div>
-              </div>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <hr className="border-line" />
+
+        <section id="portfolio" className={sectionClass}>
+          <h2 className={`${sectionTitleClass} mb-2`}>Compétences &amp; projets</h2>
+          <p className="mb-7 max-w-xl text-sm text-muted">
+            Portfolio de troisième année, parcours C — double lecture des compétences mobilisées
+            dans mes projets.
+          </p>
+
+          <div
+            className="mb-7 inline-flex overflow-hidden rounded-[3px] border border-ink text-xs sm:text-sm"
+            role="group"
+            aria-label="Choisir la lecture du portfolio"
+          >
+            {[
+              { id: "competencies", label: "Lecture par compétences" },
+              { id: "projects", label: "Lecture par projets" },
+            ].map((option, i) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={view === option.id}
+                onClick={() => setView(option.id)}
+                className={`px-3 py-2 font-medium transition-colors sm:px-4 ${
+                  i > 0 ? "border-l border-ink" : ""
+                } ${
+                  view === option.id
+                    ? "bg-ink text-paper"
+                    : "bg-paper text-ink hover:bg-surface-hover"
+                }`}
+              >
+                {option.label}
+              </button>
             ))}
           </div>
-        )}
-      </section>
 
-      <hr className="border-line" />
+          {view === "competencies" && (
+            <div key="competencies" className="grid animate-rise gap-4 md:grid-cols-2">
+              {competencies.map((c) => {
+                const related = projects.filter((p) => p.competencies.includes(c.code));
+                return (
+                  <article
+                    className="flex flex-col rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6"
+                    key={c.code}
+                  >
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <h3 className="flex flex-wrap items-baseline gap-3">
+                        <span className="font-mono text-[13px] font-medium text-accent">
+                          {c.code}
+                        </span>
+                        <span className="text-base font-semibold sm:text-[17px]">{c.title}</span>
+                      </h3>
+                      <span className="shrink-0 font-mono text-xs text-muted">
+                        {related.length} projet{related.length > 1 ? "s" : ""}
+                      </span>
+                    </div>
+                    <p className="mb-4 text-[13px] text-muted sm:text-sm">{c.description}</p>
+                    <ul className="mt-auto flex flex-col gap-3">
+                      {related.map((p) => (
+                        <li className="border-t border-line pt-3" key={p.name}>
+                          <a
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent"
+                            href={p.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {p.name} <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                          {p.evidence[c.code] ? (
+                            <p className="mt-1 text-[13px] italic text-accent-warm">
+                              {p.evidence[c.code]}
+                            </p>
+                          ) : (
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {p.tags.map((t) => (
+                                <span className={tagClass} key={t}>
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
+          )}
 
-      <footer
-        id="contact"
-        className="mx-auto flex max-w-[1040px] scroll-mt-6 flex-col flex-wrap items-start gap-4 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-16"
-      >
-        <span className="max-w-sm text-[13px] text-muted">
-          Contact / Information supplémentaires
-        </span>
-        <div className="flex flex-wrap gap-5">
+          {view === "projects" && (
+            <div key="projects" className="grid animate-rise gap-4">
+              {projects.map((p) => (
+                <article
+                  className="rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6"
+                  key={p.name}
+                >
+                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
+                    <div>
+                      <h3 className="mb-1.5 font-mono text-base font-semibold">{p.name}</h3>
+                      <p className="mb-3 max-w-xl text-sm text-muted">{p.description}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {p.tags.map((t) => (
+                          <span className={tagClass} key={t}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <a
+                      className="inline-flex items-center gap-1.5 self-start rounded-[3px] border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Voir le code de ${p.name} sur GitHub`}
+                    >
+                      <GithubIcon size={14} /> Code
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  </div>
+                  <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+                    {p.competencies.map((code) => (
+                      <li className="flex items-baseline gap-2.5 text-[13px]" key={code}>
+                        <span className={tagAccentClass}>{code}</span>
+                        <span>
+                          {competencyByCode[code].title}
+                          {p.evidence[code] && (
+                            <span className="block italic text-accent-warm">
+                              {p.evidence[code]}
+                            </span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <hr className="border-line" />
+
+        <section id="contact" className={sectionClass}>
+          <h2 className={`${sectionTitleClass} mb-2`}>Contact</h2>
+          <p className="mb-7 max-w-xl text-sm text-muted sm:text-base">
+            Une proposition de stage, une question sur un projet ? Écrivez-moi, je réponds
+            rapidement.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a className={primaryButtonClass} href={`mailto:${EMAIL}`}>
+              <Mail size={16} aria-hidden="true" /> {EMAIL}
+            </a>
+            <a className={secondaryButtonClass} href={CV_URL} download>
+              <Download size={16} aria-hidden="true" /> CV (PDF)
+            </a>
+            <a
+              className={secondaryButtonClass}
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GithubIcon size={16} /> GitHub
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-6 text-xs text-muted sm:px-7">
+          <span>© {new Date().getFullYear()} Florian PINHEIRO</span>
           <a
-            className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-            href="/CV_Florian_PINHEIRO.pdf"
-            download
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="inline-flex items-center gap-1 hover:text-ink"
           >
-            <Download size={16} /> Télécharger mon CV
-          </a>
-          <a
-            className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-            href="https://github.com/fpinheiro05"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GithubIcon size={16} /> GitHub
-          </a>
-          <a
-            className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-            href="mailto:fpinheiro.pro@gmail.com"
-          >
-            <Mail size={16} /> fpinheiro.pro@gmail.com
+            Haut de page <ArrowUp size={14} aria-hidden="true" />
           </a>
         </div>
       </footer>
