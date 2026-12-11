@@ -36,7 +36,7 @@ const competencies = [
   },
   {
     code: "C4",
-    title: "Gérer des données de l'information",
+    title: "Système d'information",
     description:
       "Concevoir et mettre en place une base de données à partir d'un cahier des charges, l'optimiser, en assurer la sécurité, et aller jusqu'aux systèmes décisionnels.",
   },
@@ -117,15 +117,82 @@ const education = [
   },
 ];
 
+// Compétences techniques et professionnelles (source : CV et projets).
+const skillGroups = [
+  {
+    id: "technical",
+    eyebrow: "Savoir-faire",
+    title: "Compétences techniques",
+    items: [
+      { title: "Langages", skills: ["Java", "Python", "C", "SQL", "PHP", "HTML", "CSS"] },
+      {
+        title: "Bases de données",
+        skills: ["PostgreSQL", "MongoDB", "phpMyAdmin", "Création et exploitation de BDD"],
+      },
+      {
+        title: "Frameworks et outils",
+        skills: [
+          "JUnit",
+          "JavaFX",
+          "Flask",
+          "Git",
+          "GitHub",
+          "IntelliJ IDEA",
+          "PyCharm",
+          "Qlik",
+          "Commandes Unix",
+        ],
+      },
+      {
+        title: "Concepts",
+        skills: [
+          "UML",
+          "MVC",
+          "Design patterns",
+          "Tests unitaires",
+          "Algorithmique (BFS)",
+          "Réseaux (IPv4/IPv6, DNS, DHCP)",
+        ],
+      },
+    ],
+  },
+  {
+    id: "professional",
+    eyebrow: "Savoir-être",
+    title: "Compétences professionnelles",
+    items: [
+      {
+        title: "Travail en équipe",
+        description: "Projets réalisés en binôme et en équipe de 3, avec un dépôt GitHub partagé.",
+      },
+      {
+        title: "Conduite de projet",
+        description:
+          "Suivi des tâches avec Trello et GitHub, et une réunion d'avancement chaque semaine pendant les SAE.",
+      },
+      {
+        title: "Communication et pédagogie",
+        description:
+          "Aide aux devoirs en mathématiques pour des élèves de primaire (2024 — 2025) : savoir expliquer simplement.",
+      },
+      {
+        title: "Langues",
+        description:
+          "Français : langue maternelle. Anglais : bon niveau à l'oral et à l'écrit. Espagnol : niveau scolaire.",
+      },
+    ],
+  },
+];
+
 const navItems = [
   { label: "À propos", target: "about" },
   { label: "Formation", target: "formation" },
-  { label: "Compétences", target: "portfolio", view: "competencies" },
+  { label: "Compétences", target: "competences" },
   { label: "Projets", target: "portfolio", view: "projects" },
   { label: "Contact", target: "contact" },
 ];
 
-const sectionIds = ["about", "formation", "portfolio", "contact"];
+const sectionIds = ["about", "formation", "competences", "portfolio", "contact"];
 
 function scrollToId(id) {
   const target = document.getElementById(id);
@@ -178,8 +245,7 @@ export default function Portfolio() {
     scrollToId(item.target);
   };
 
-  const isNavActive = (item) =>
-    activeSection === item.target && (!item.view || item.view === view);
+  const isNavActive = (item) => activeSection === item.target;
 
   return (
     <div className="min-h-screen bg-paper font-display leading-relaxed text-ink">
@@ -326,8 +392,51 @@ export default function Portfolio() {
 
         <hr className="border-line" />
 
+        <section id="competences" className={sectionClass}>
+          <h2 className={`${sectionTitleClass} mb-2`}>Compétences</h2>
+          <p className="mb-10 max-w-xl text-sm text-muted">
+            Les langages, outils et savoir-être que j'ai mobilisés en formation et en projet.
+          </p>
+          <div className="flex flex-col gap-12">
+            {skillGroups.map((group) => (
+              <div key={group.id}>
+                <p className="mb-1 font-mono text-xs font-medium uppercase tracking-wider text-accent">
+                  {group.eyebrow}
+                </p>
+                <h3 className="mb-5 text-lg font-semibold tracking-tight sm:text-xl">
+                  {group.title}
+                </h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {group.items.map((item) => (
+                    <article
+                      key={item.title}
+                      className="rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6"
+                    >
+                      <h4 className="mb-3 text-base font-semibold">{item.title}</h4>
+                      {item.skills && (
+                        <ul className="flex flex-wrap gap-2">
+                          {item.skills.map((skill) => (
+                            <li className={tagClass} key={skill}>
+                              {skill}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {item.description && (
+                        <p className="text-[13px] text-muted sm:text-sm">{item.description}</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <hr className="border-line" />
+
         <section id="portfolio" className={sectionClass}>
-          <h2 className={`${sectionTitleClass} mb-2`}>Compétences &amp; projets</h2>
+          <h2 className={`${sectionTitleClass} mb-2`}>Compétences BUT &amp; projets</h2>
           <p className="mb-7 max-w-xl text-sm text-muted">
             Portfolio de troisième année, parcours C — double lecture des compétences mobilisées
             dans mes projets.
