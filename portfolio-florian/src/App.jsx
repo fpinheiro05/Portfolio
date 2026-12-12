@@ -106,7 +106,7 @@ const projects = [
     },
   },
   {
-    name: "Site Web d'une Buvette Associative",
+    name: "Bumple",
     description:
       "Projet de SAE de semestre 3 : site de gestion pour une buvette associative.",
     tags: ["PHP"],
@@ -114,12 +114,12 @@ const projects = [
     images: [
       {
         src: buvetteAccueilImg,
-        alt: "Site de la buvette, page d'accueil : présentation et boutons de connexion et d'inscription",
+        alt: "Bumple, page d'accueil : présentation et boutons de connexion et d'inscription",
         position: "object-top",
       },
       {
         src: buvetteAssociationsImg,
-        alt: "Site de la buvette, liste des associations disponibles avec leur statut d'adhésion",
+        alt: "Bumple, liste des associations disponibles avec leur statut d'adhésion",
         position: "object-top",
       },
     ],
