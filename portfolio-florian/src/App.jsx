@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { Mail, ArrowUpRight, Download, ArrowUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mail, ArrowUpRight, Download, ArrowUp, X } from "lucide-react";
+import batailleNavaleImg from "./assets/projects/bataille-navale.webp";
+import batailleNavaleThumb from "./assets/projects/bataille-navale-grille.webp";
+import terrariaLikeImg from "./assets/projects/terraria-like.webp";
+import buvetteAccueilImg from "./assets/projects/buvette-accueil.webp";
+import buvetteAssociationsImg from "./assets/projects/buvette-associations.webp";
 
 function GithubIcon({ size = 16, className = "" }) {
   return (
@@ -65,6 +70,14 @@ const projects = [
       "Jeu de bataille navale en Java : placement des navires, tours de jeu et détection de victoire, jouable en console.",
     tags: ["Java"],
     url: `${GITHUB_URL}/BatailleNavale`,
+    images: [
+      {
+        src: batailleNavaleImg,
+        // Vignette recadrée sur le menu et la grille, plus lisible en petit.
+        thumb: batailleNavaleThumb,
+        alt: "Bataille Navale en console : règles du jeu, menu et grille de placement des navires",
+      },
+    ],
     competencies: ["C1", "C5", "C6"],
     evidence: {
       C1: "Développement d'un jeu en Java, jouable sur la console du terminal.",
@@ -78,6 +91,12 @@ const projects = [
       "Projet de SAE des semestres 2 et 3 : un jeu vidéo 2D en Java, inspiré de Terraria.",
     tags: ["Java"],
     url: `${GITHUB_URL}/Terraria-Like`,
+    images: [
+      {
+        src: terrariaLikeImg,
+        alt: "Terraria-Like : monde 2D en pixel art avec une maison, des arbres, des personnages et un château",
+      },
+    ],
     competencies: ["C1", "C2", "C5", "C6"],
     evidence: {
       C1: "Développement d'un jeu vidéo en 2D en Java, du style Terraria.",
@@ -92,6 +111,18 @@ const projects = [
       "Projet de SAE de semestre 3 : site de gestion pour une buvette associative.",
     tags: ["PHP"],
     url: `${GITHUB_URL}/SiteWebBuvetteAssociative`,
+    images: [
+      {
+        src: buvetteAccueilImg,
+        alt: "Site de la buvette, page d'accueil : présentation et boutons de connexion et d'inscription",
+        position: "object-top",
+      },
+      {
+        src: buvetteAssociationsImg,
+        alt: "Site de la buvette, liste des associations disponibles avec leur statut d'adhésion",
+        position: "object-top",
+      },
+    ],
     competencies: ["C1", "C2", "C4", "C5", "C6"],
     evidence: {
       C1: "Développement d'un site de gestion pour la buvette d'une association.",
@@ -121,7 +152,6 @@ const education = [
 const skillGroups = [
   {
     id: "technical",
-    eyebrow: "Savoir-faire",
     title: "Compétences techniques",
     items: [
       { title: "Langages", skills: ["Java", "Python", "C", "SQL", "PHP", "HTML", "CSS"] },
@@ -158,7 +188,6 @@ const skillGroups = [
   },
   {
     id: "professional",
-    eyebrow: "Savoir-être",
     title: "Compétences professionnelles",
     items: [
       {
@@ -224,6 +253,44 @@ function useActiveSection(ids) {
   return active;
 }
 
+/** Affiche une capture en grand dans une boîte de dialogue (Échap ou clic à côté pour fermer). */
+function ImageLightbox({ image, onClose }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (image && dialog && !dialog.open) dialog.showModal();
+  }, [image]);
+
+  if (!image) return null;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) dialogRef.current.close();
+      }}
+      aria-label={image.alt}
+      className="m-auto max-h-[90vh] max-w-[min(1400px,94vw)] overflow-visible bg-transparent p-0 backdrop:bg-ink/80"
+    >
+      <img
+        src={image.src}
+        alt={image.alt}
+        className="max-h-[90vh] w-auto rounded-[4px] border border-line bg-paper"
+      />
+      <button
+        type="button"
+        onClick={() => dialogRef.current.close()}
+        className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink shadow transition-colors hover:bg-surface-hover sm:-right-4 sm:-top-4"
+        aria-label="Fermer l'image"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+    </dialog>
+  );
+}
+
 const sectionClass = "mx-auto max-w-[1040px] scroll-mt-20 px-5 py-12 sm:px-7 sm:py-16";
 const sectionTitleClass = "mb-6 text-xl font-semibold tracking-tight sm:text-2xl";
 const tagClass =
@@ -237,6 +304,7 @@ const secondaryButtonClass =
 
 export default function Portfolio() {
   const [view, setView] = useState("competencies");
+  const [openImage, setOpenImage] = useState(null);
   const activeSection = useActiveSection(sectionIds);
 
   const onNavClick = (item) => (e) => {
@@ -400,9 +468,6 @@ export default function Portfolio() {
           <div className="flex flex-col gap-12">
             {skillGroups.map((group) => (
               <div key={group.id}>
-                <p className="mb-1 font-mono text-xs font-medium uppercase tracking-wider text-accent">
-                  {group.eyebrow}
-                </p>
                 <h3 className="mb-5 text-lg font-semibold tracking-tight sm:text-xl">
                   {group.title}
                 </h3>
@@ -527,47 +592,69 @@ export default function Portfolio() {
             <div key="projects" className="grid animate-rise gap-4">
               {projects.map((p) => (
                 <article
-                  className="rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6"
+                  className="grid gap-5 rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7"
                   key={p.name}
                 >
-                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
-                    <div>
-                      <h3 className="mb-1.5 font-mono text-base font-semibold">{p.name}</h3>
-                      <p className="mb-3 max-w-xl text-sm text-muted">{p.description}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {p.tags.map((t) => (
-                          <span className={tagClass} key={t}>
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <a
-                      className="inline-flex items-center gap-1.5 self-start rounded-[3px] border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Voir le code de ${p.name} sur GitHub`}
-                    >
-                      <GithubIcon size={14} /> Code
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  </div>
-                  <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-                    {p.competencies.map((code) => (
-                      <li className="flex items-baseline gap-2.5 text-[13px]" key={code}>
-                        <span className={tagAccentClass}>{code}</span>
-                        <span>
-                          {competencyByCode[code].title}
-                          {p.evidence[code] && (
-                            <span className="block italic text-accent-warm">
-                              {p.evidence[code]}
-                            </span>
-                          )}
-                        </span>
-                      </li>
+                  <div className="flex flex-col gap-3">
+                    {p.images.map((img) => (
+                      <button
+                        type="button"
+                        key={img.src}
+                        onClick={() => setOpenImage(img)}
+                        className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
+                        aria-label={`Agrandir l'image : ${img.alt}`}
+                      >
+                        <img
+                          src={img.thumb ?? img.src}
+                          alt={img.alt}
+                          loading="lazy"
+                          className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                            img.position ?? "object-center"
+                          }`}
+                        />
+                      </button>
                     ))}
-                  </ul>
+                  </div>
+                  <div>
+                    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
+                      <div>
+                        <h3 className="mb-1.5 font-mono text-base font-semibold">{p.name}</h3>
+                        <p className="mb-3 max-w-xl text-sm text-muted">{p.description}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {p.tags.map((t) => (
+                            <span className={tagClass} key={t}>
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <a
+                        className="inline-flex items-center gap-1.5 self-start rounded-[3px] border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Voir le code de ${p.name} sur GitHub`}
+                      >
+                        <GithubIcon size={14} /> Code
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    </div>
+                    <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+                      {p.competencies.map((code) => (
+                        <li className="flex items-baseline gap-2.5 text-[13px]" key={code}>
+                          <span className={tagAccentClass}>{code}</span>
+                          <span>
+                            {competencyByCode[code].title}
+                            {p.evidence[code] && (
+                              <span className="block italic text-accent-warm">
+                                {p.evidence[code]}
+                              </span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </article>
               ))}
             </div>
@@ -600,6 +687,8 @@ export default function Portfolio() {
           </div>
         </section>
       </main>
+
+      <ImageLightbox image={openImage} onClose={() => setOpenImage(null)} />
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-6 text-xs text-muted sm:px-7">
