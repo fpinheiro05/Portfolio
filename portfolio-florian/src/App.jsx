@@ -159,10 +159,7 @@ const education = [
     period: "2024 — 2027",
     title: "BUT Informatique",
     institution: "IUT de Montreuil — Université Paris 8",
-    details: [
-      "Parcours C : administration, gestion et exploitation des données",
-      "Développement, bases de données, conception, réseaux, systèmes Linux, visualisation de données",
-    ],
+    details: ["Parcours Administration, gestion et exploitation des données"],
   },
   {
     period: "2024",
@@ -170,54 +167,6 @@ const education = [
     institution: "Lycée Chaptal, Paris — mention Assez Bien",
   },
 ];
-
-const experience = [
-  {
-    period: "2026 · 2 mois",
-    title: "Stage — Service IT Traitement",
-    institution: "Veolia, Aubervilliers",
-    details: [
-      "Développement d'une application de visualisation de données pour le service IT Traitement",
-    ],
-  },
-  {
-    period: "2024 — 2025",
-    title: "Aide aux devoirs",
-    institution: "Particuliers",
-    details: ["Accompagnement d'élèves de primaire en mathématiques"],
-  },
-];
-
-/** Frise verticale (formation ou expérience). */
-function Timeline({ items }) {
-  return (
-    <ol className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
-      {items.map((item) => (
-        <li className="relative" key={item.title}>
-          <span
-            aria-hidden="true"
-            className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[43px]"
-          />
-          <span className="font-mono text-sm font-semibold text-accent">{item.period}</span>
-          <h4 className="mt-1 text-lg font-semibold sm:text-xl">{item.title}</h4>
-          <p className="mt-1 text-sm text-muted">{item.institution}</p>
-          {item.details && (
-            <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
-              {item.details.map((d) => (
-                <li className="flex gap-2" key={d}>
-                  <span className="text-accent" aria-hidden="true">
-                    •
-                  </span>
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 // Compétences techniques et professionnelles (source : CV et projets).
 const skillGroups = [
@@ -281,7 +230,7 @@ const skillGroups = [
 
 const navItems = [
   { label: "À propos", target: "about" },
-  { label: "Parcours", target: "formation" },
+  { label: "Formation", target: "formation" },
   { label: "Compétences", target: "competences" },
   { label: "Projets", target: "portfolio" },
   { label: "Contact", target: "contact" },
@@ -540,21 +489,32 @@ export default function Portfolio() {
         <hr className="border-line" />
 
         <section id="formation" className={sectionClass}>
-          <h2 className={`${sectionTitleClass} mb-8`}>Parcours</h2>
-          <div className="grid gap-12 md:grid-cols-2 md:gap-10">
-            <div>
-              <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-wider text-muted">
-                Formation
-              </h3>
-              <Timeline items={education} />
-            </div>
-            <div>
-              <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-wider text-muted">
-                Expérience professionnelle
-              </h3>
-              <Timeline items={experience} />
-            </div>
-          </div>
+          <h2 className={`${sectionTitleClass} mb-8`}>Formation</h2>
+          <ol className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
+            {education.map((edu) => (
+              <li className="relative" key={edu.title}>
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[43px]"
+                />
+                <span className="font-mono text-sm font-semibold text-accent">{edu.period}</span>
+                <h3 className="mt-1 text-lg font-semibold sm:text-xl">{edu.title}</h3>
+                <p className="mt-1 text-sm text-muted">{edu.institution}</p>
+                {edu.details && (
+                  <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
+                    {edu.details.map((d) => (
+                      <li className="flex gap-2" key={d}>
+                        <span className="text-accent" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
 
         <hr className="border-line" />
