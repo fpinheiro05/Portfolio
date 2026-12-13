@@ -28,7 +28,7 @@ Tout le contenu est dans `src/App.jsx`, en haut du fichier :
 - `projects` : les projets (description en un ou plusieurs paragraphes, images, tags et
   compétences mobilisées). Le champ `evidence`
   permet d'ajouter, par compétence, une phrase sur ce que le projet démontre concrètement ;
-- `education` : le parcours de formation.
+- `education` et `experience` : la formation et l'expérience professionnelle (section Parcours).
 
 Le CV se trouve dans `public/CV_Florian_PINHEIRO.pdf`.
 

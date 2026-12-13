@@ -159,7 +159,10 @@ const education = [
     period: "2024 — 2027",
     title: "BUT Informatique",
     institution: "IUT de Montreuil — Université Paris 8",
-    details: ["Parcours Administration, gestion et exploitation des données"],
+    details: [
+      "Parcours C : administration, gestion et exploitation des données",
+      "Développement, bases de données, conception, réseaux, systèmes Linux, visualisation de données",
+    ],
   },
   {
     period: "2024",
@@ -168,40 +171,83 @@ const education = [
   },
 ];
 
+const experience = [
+  {
+    period: "2026 · 2 mois",
+    title: "Stage — Service IT Traitement",
+    institution: "Veolia, Aubervilliers",
+    details: [
+      "Développement d'une application de visualisation de données pour le service IT Traitement",
+    ],
+  },
+  {
+    period: "2024 — 2025",
+    title: "Aide aux devoirs",
+    institution: "Particuliers",
+    details: ["Accompagnement d'élèves de primaire en mathématiques"],
+  },
+];
+
+/** Frise verticale (formation ou expérience). */
+function Timeline({ items }) {
+  return (
+    <ol className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
+      {items.map((item) => (
+        <li className="relative" key={item.title}>
+          <span
+            aria-hidden="true"
+            className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[43px]"
+          />
+          <span className="font-mono text-sm font-semibold text-accent">{item.period}</span>
+          <h4 className="mt-1 text-lg font-semibold sm:text-xl">{item.title}</h4>
+          <p className="mt-1 text-sm text-muted">{item.institution}</p>
+          {item.details && (
+            <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
+              {item.details.map((d) => (
+                <li className="flex gap-2" key={d}>
+                  <span className="text-accent" aria-hidden="true">
+                    •
+                  </span>
+                  <span>{d}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 // Compétences techniques et professionnelles (source : CV et projets).
 const skillGroups = [
   {
     id: "technical",
     title: "Compétences techniques",
     items: [
-      { title: "Langages", skills: ["Java", "Python", "C", "SQL", "PHP", "HTML", "CSS"] },
       {
-        title: "Bases de données",
-        skills: ["PostgreSQL", "MongoDB", "phpMyAdmin", "Création et exploitation de BDD"],
+        title: "Langages",
+        skills: ["Java", "Python", "C", "PHP", "SQL", "JavaScript", "HTML", "CSS"],
       },
       {
-        title: "Frameworks et outils",
+        title: "Données",
+        skills: ["PostgreSQL", "MongoDB", "phpMyAdmin", "Qlik", "Création et exploitation de BDD"],
+      },
+      { title: "Frameworks", skills: ["JavaFX", "JUnit", "Flask"] },
+      { title: "Outils", skills: ["Git", "GitHub", "IntelliJ IDEA", "PyCharm"] },
+      {
+        title: "Conception",
+        skills: ["UML", "MVC", "Design patterns", "Tests unitaires", "Algorithmique (BFS)"],
+      },
+      {
+        title: "Systèmes et réseaux",
         skills: [
-          "JUnit",
-          "JavaFX",
-          "Flask",
-          "Git",
-          "GitHub",
-          "IntelliJ IDEA",
-          "PyCharm",
-          "Qlik",
+          "Linux (Ubuntu)",
+          "VirtualBox",
           "Commandes Unix",
-        ],
-      },
-      {
-        title: "Concepts",
-        skills: [
-          "UML",
-          "MVC",
-          "Design patterns",
-          "Tests unitaires",
-          "Algorithmique (BFS)",
-          "Réseaux (IPv4/IPv6, DNS, DHCP)",
+          "Adressage et routage IPv4/IPv6",
+          "DNS",
+          "DHCP",
         ],
       },
     ],
@@ -227,7 +273,7 @@ const skillGroups = [
       {
         title: "Langues",
         description:
-          "Français : langue maternelle. Anglais : bon niveau à l'oral et à l'écrit. Espagnol : niveau scolaire.",
+          "Français : langue maternelle. Anglais : B2, bon niveau à l'oral et à l'écrit. Espagnol : A2, niveau scolaire.",
       },
     ],
   },
@@ -235,7 +281,7 @@ const skillGroups = [
 
 const navItems = [
   { label: "À propos", target: "about" },
-  { label: "Formation", target: "formation" },
+  { label: "Parcours", target: "formation" },
   { label: "Compétences", target: "competences" },
   { label: "Projets", target: "portfolio" },
   { label: "Contact", target: "contact" },
@@ -433,7 +479,7 @@ export default function Portfolio() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              Disponible pour un stage à partir de mars 2027
+              Disponible pour un stage du 8 mars au 18 juin 2027
             </p>
             <h1 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl md:text-[44px]">
               Florian PINHEIRO
@@ -443,8 +489,8 @@ export default function Portfolio() {
               données
             </p>
             <p className="mb-8 max-w-xl text-sm text-muted sm:text-base">
-              Je recherche un stage de 12 à 16 semaines à partir de mars, idéalement autour de la
-              donnée : bases de données, data engineering, développement d'applications.
+              Je recherche un stage de 15 semaines, du 8 mars au 18 juin 2027, en développement et
+              administration de bases de données.
             </p>
             <div className="flex flex-wrap gap-3">
               <a className={primaryButtonClass} href={CV_URL} download>
@@ -494,32 +540,21 @@ export default function Portfolio() {
         <hr className="border-line" />
 
         <section id="formation" className={sectionClass}>
-          <h2 className={`${sectionTitleClass} mb-8`}>Formation</h2>
-          <ol className="relative flex flex-col gap-10 border-l-2 border-line pl-6 sm:pl-9">
-            {education.map((edu) => (
-              <li className="relative" key={edu.title}>
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[31px] top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-paper sm:-left-[43px]"
-                />
-                <span className="font-mono text-sm font-semibold text-accent">{edu.period}</span>
-                <h3 className="mt-1 text-lg font-semibold sm:text-xl">{edu.title}</h3>
-                <p className="mt-1 text-sm text-muted">{edu.institution}</p>
-                {edu.details && (
-                  <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
-                    {edu.details.map((d) => (
-                      <li className="flex gap-2" key={d}>
-                        <span className="text-accent" aria-hidden="true">
-                          •
-                        </span>
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
+          <h2 className={`${sectionTitleClass} mb-8`}>Parcours</h2>
+          <div className="grid gap-12 md:grid-cols-2 md:gap-10">
+            <div>
+              <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-wider text-muted">
+                Formation
+              </h3>
+              <Timeline items={education} />
+            </div>
+            <div>
+              <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-wider text-muted">
+                Expérience professionnelle
+              </h3>
+              <Timeline items={experience} />
+            </div>
+          </div>
         </section>
 
         <hr className="border-line" />
@@ -632,7 +667,7 @@ export default function Portfolio() {
                 </div>
 
                 {/* Description */}
-                <div className="flex flex-col">
+                <div className="flex flex-col md:border-l md:border-line md:pl-6 lg:pl-7">
                   <h3 className="mb-2 font-mono text-lg font-semibold">{p.name}</h3>
                   <div className="mb-4 space-y-3 text-sm text-muted">
                     {p.description.map((paragraph) => (
