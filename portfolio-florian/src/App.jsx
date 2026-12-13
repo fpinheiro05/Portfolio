@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Mail, ArrowUpRight, Download, ArrowUp, X } from "lucide-react";
+import { Mail, ArrowUpRight, Download, ArrowUp, X, ChevronLeft, ChevronRight } from "lucide-react";
 import batailleNavaleImg from "./assets/projects/bataille-navale.webp";
 import batailleNavaleThumb from "./assets/projects/bataille-navale-grille.webp";
 import terrariaLikeImg from "./assets/projects/terraria-like.webp";
 import buvetteAccueilImg from "./assets/projects/buvette-accueil.webp";
 import buvetteAssociationsImg from "./assets/projects/buvette-associations.webp";
+import batailleNavalePartieImg from "./assets/projects/bataille-navale-partie.webp";
+import terrariaCraftingImg from "./assets/projects/terraria-crafting.webp";
+import bumpleClientImg from "./assets/projects/bumple-client.webp";
+import bumpleGestionnaireImg from "./assets/projects/bumple-gestionnaire.webp";
+import bumpleBarmanImg from "./assets/projects/bumple-barman.webp";
+import bumpleMenuImg from "./assets/projects/bumple-menu.webp";
 
 function GithubIcon({ size = 16, className = "" }) {
   return (
@@ -77,6 +83,11 @@ const projects = [
         thumb: batailleNavaleThumb,
         alt: "Bataille Navale en console : règles du jeu, menu et grille de placement des navires",
       },
+      {
+        src: batailleNavalePartieImg,
+        alt: "Bataille Navale, partie en cours contre l'ordinateur : plateau du joueur, plateau des tirs et victoire",
+        position: "object-left-top",
+      },
     ],
     competencies: ["C1", "C5", "C6"],
     evidence: {
@@ -95,6 +106,10 @@ const projects = [
       {
         src: terrariaLikeImg,
         alt: "Terraria-Like : monde 2D en pixel art avec une maison, des arbres, des personnages et un château",
+      },
+      {
+        src: terrariaCraftingImg,
+        alt: "Terraria-Like, fenêtre de crafting : fabrication d'une pioche, d'une épée ou d'un téléphone à partir des ressources",
       },
     ],
     competencies: ["C1", "C2", "C5", "C6"],
@@ -121,6 +136,26 @@ const projects = [
         src: buvetteAssociationsImg,
         alt: "Bumple, liste des associations disponibles avec leur statut d'adhésion",
         position: "object-top",
+      },
+      {
+        src: bumpleClientImg,
+        alt: "Bumple, tableau de bord client : solde, statistiques et produits disponibles",
+        position: "object-top",
+      },
+      {
+        src: bumpleGestionnaireImg,
+        alt: "Bumple, tableau de bord gestionnaire : membres, produits, chiffre d'affaires et demandes d'adhésion",
+        position: "object-top",
+      },
+      {
+        src: bumpleBarmanImg,
+        alt: "Bumple, tableau de bord barman : commandes du jour et validation par code de paiement",
+        position: "object-top",
+      },
+      {
+        src: bumpleMenuImg,
+        alt: "Bumple, menu latéral du gestionnaire : navigation, gestion, statistiques et paramètres",
+        position: "object-left-top",
       },
     ],
     competencies: ["C1", "C2", "C4", "C5", "C6"],
@@ -253,16 +288,26 @@ function useActiveSection(ids) {
   return active;
 }
 
-/** Affiche une capture en grand dans une boîte de dialogue (Échap ou clic à côté pour fermer). */
-function ImageLightbox({ image, onClose }) {
+/**
+ * Affiche les captures d'un projet en grand dans une boîte de dialogue.
+ * Flèches gauche/droite pour naviguer, Échap ou clic à côté pour fermer.
+ */
+function ImageLightbox({ gallery, onNavigate, onClose }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (image && dialog && !dialog.open) dialog.showModal();
-  }, [image]);
+    if (gallery && dialog && !dialog.open) dialog.showModal();
+  }, [gallery]);
 
-  if (!image) return null;
+  if (!gallery) return null;
+
+  const { images, index } = gallery;
+  const image = images[index];
+  const hasMany = images.length > 1;
+  const go = (step) => onNavigate((index + step + images.length) % images.length);
+  const navButtonClass =
+    "absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/90 text-ink shadow transition-colors hover:bg-paper";
 
   return (
     <dialog
@@ -271,22 +316,57 @@ function ImageLightbox({ image, onClose }) {
       onClick={(e) => {
         if (e.target === dialogRef.current) dialogRef.current.close();
       }}
+      onKeyDown={(e) => {
+        if (!hasMany) return;
+        if (e.key === "ArrowLeft") go(-1);
+        if (e.key === "ArrowRight") go(1);
+      }}
       aria-label={image.alt}
-      className="m-auto max-h-[90vh] max-w-[min(1400px,94vw)] overflow-visible bg-transparent p-0 backdrop:bg-ink/80"
+      className="m-auto max-w-[min(1400px,94vw)] overflow-visible bg-transparent p-0 backdrop:bg-ink/85"
     >
-      <img
-        src={image.src}
-        alt={image.alt}
-        className="max-h-[90vh] w-auto rounded-[4px] border border-line bg-paper"
-      />
-      <button
-        type="button"
-        onClick={() => dialogRef.current.close()}
-        className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink shadow transition-colors hover:bg-surface-hover sm:-right-4 sm:-top-4"
-        aria-label="Fermer l'image"
-      >
-        <X size={18} aria-hidden="true" />
-      </button>
+      <figure className="relative">
+        <img
+          src={image.src}
+          alt={image.alt}
+          className="max-h-[82vh] w-auto rounded-[4px] border border-line bg-paper"
+        />
+        {hasMany && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              className={`${navButtonClass} left-2 sm:left-3`}
+              aria-label="Image précédente"
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              className={`${navButtonClass} right-2 sm:right-3`}
+              aria-label="Image suivante"
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </>
+        )}
+        <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-sm text-paper">
+          <span>{image.alt}</span>
+          {hasMany && (
+            <span className="shrink-0 font-mono text-xs text-paper/70">
+              {index + 1} / {images.length}
+            </span>
+          )}
+        </figcaption>
+        <button
+          type="button"
+          onClick={() => dialogRef.current.close()}
+          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink shadow transition-colors hover:bg-surface-hover sm:-right-4 sm:-top-4"
+          aria-label="Fermer l'image"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </figure>
     </dialog>
   );
 }
@@ -304,7 +384,8 @@ const secondaryButtonClass =
 
 export default function Portfolio() {
   const [view, setView] = useState("competencies");
-  const [openImage, setOpenImage] = useState(null);
+  // Galerie ouverte en grand : { images, index } ou null.
+  const [openGallery, setOpenGallery] = useState(null);
   const activeSection = useActiveSection(sectionIds);
 
   const onNavClick = (item) => (e) => {
@@ -595,25 +676,52 @@ export default function Portfolio() {
                   className="grid gap-5 rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7"
                   key={p.name}
                 >
-                  <div className="flex flex-col gap-3">
-                    {p.images.map((img) => (
-                      <button
-                        type="button"
-                        key={img.src}
-                        onClick={() => setOpenImage(img)}
-                        className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
-                        aria-label={`Agrandir l'image : ${img.alt}`}
-                      >
-                        <img
-                          src={img.thumb ?? img.src}
-                          alt={img.alt}
-                          loading="lazy"
-                          className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
-                            img.position ?? "object-center"
-                          }`}
-                        />
-                      </button>
-                    ))}
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenGallery({ images: p.images, index: 0 })}
+                      className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
+                      aria-label={`Agrandir l'image : ${p.images[0].alt}`}
+                    >
+                      <img
+                        src={p.images[0].thumb ?? p.images[0].src}
+                        alt={p.images[0].alt}
+                        loading="lazy"
+                        className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                          p.images[0].position ?? "object-center"
+                        }`}
+                      />
+                    </button>
+                    {p.images.length > 1 && (
+                      <ul className="grid grid-cols-5 gap-2">
+                        {p.images.slice(1).map((img, i) => (
+                          <li key={img.src}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenGallery({ images: p.images, index: i + 1 })
+                              }
+                              className="group block w-full overflow-hidden rounded-[3px] border border-line bg-surface-hover transition-colors hover:border-muted"
+                              aria-label={`Agrandir l'image : ${img.alt}`}
+                            >
+                              <img
+                                src={img.thumb ?? img.src}
+                                alt=""
+                                loading="lazy"
+                                className={`aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                                  img.position ?? "object-center"
+                                }`}
+                              />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {p.images.length > 1 && (
+                      <p className="font-mono text-xs text-muted">
+                        {p.images.length} captures — cliquez pour agrandir
+                      </p>
+                    )}
                   </div>
                   <div>
                     <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
@@ -688,7 +796,11 @@ export default function Portfolio() {
         </section>
       </main>
 
-      <ImageLightbox image={openImage} onClose={() => setOpenImage(null)} />
+      <ImageLightbox
+        gallery={openGallery}
+        onNavigate={(index) => setOpenGallery((g) => ({ ...g, index }))}
+        onClose={() => setOpenGallery(null)}
+      />
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-6 text-xs text-muted sm:px-7">
