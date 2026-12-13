@@ -1,7 +1,7 @@
 # Portfolio — Florian PINHEIRO
 
 Portfolio de BUT Informatique (parcours Administration, gestion et exploitation des données) :
-compétences, projets et SAE, avec une double lecture par compétences ou par projets.
+compétences, projets et SAE, avec pour chaque projet les compétences mobilisées.
 
 En ligne : https://fpinheiro05.github.io/Portfolio/
 
@@ -23,8 +23,10 @@ npm run deploy    # build + publication sur GitHub Pages (branche gh-pages)
 
 Tout le contenu est dans `src/App.jsx`, en haut du fichier :
 
-- `competencies` : les compétences du BUT ;
-- `projects` : les projets, leurs tags et les compétences mobilisées. Le champ `evidence`
+- `skillGroups` : les compétences techniques et professionnelles ;
+- `competencies` : les compétences du BUT (code et titre) ;
+- `projects` : les projets (description en un ou plusieurs paragraphes, images, tags et
+  compétences mobilisées). Le champ `evidence`
   permet d'ajouter, par compétence, une phrase sur ce que le projet démontre concrètement ;
 - `education` : le parcours de formation.
 

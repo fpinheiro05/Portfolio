@@ -34,44 +34,35 @@ const competencies = [
   {
     code: "C1",
     title: "Réaliser un développement d'application",
-    description:
-      "Développer des applications informatiques simples, en partant des exigences jusqu'à une application complète.",
   },
   {
     code: "C2",
     title: "Optimiser des applications",
-    description:
-      "Appréhender et construire des algorithmes, et sélectionner les algorithmes adéquats pour répondre à un problème donné.",
   },
   {
     code: "C4",
     title: "Système d'information",
-    description:
-      "Concevoir et mettre en place une base de données à partir d'un cahier des charges, l'optimiser, en assurer la sécurité, et aller jusqu'aux systèmes décisionnels.",
   },
   {
     code: "C5",
     title: "Conduire un projet",
-    description:
-      "Identifier les besoins métiers des clients et utilisateurs, appliquer une démarche de suivi de projet, et participer à la conception d'un projet système d'information.",
   },
   {
     code: "C6",
     title: "Collaborer au sein d'une équipe informatique",
-    description:
-      "Identifier ses aptitudes à travailler en équipe, situer son rôle et ses missions, et à terme, manager une équipe informatique.",
   },
 ];
 
 const competencyByCode = Object.fromEntries(competencies.map((c) => [c.code, c]));
 
-// `evidence` : une phrase par compétence qui explique ce que le projet démontre
-// concrètement. Elle s'affiche dans les deux lectures (par compétences et par projets).
+// `description` : un ou plusieurs paragraphes.
+// `evidence` : une phrase par compétence qui explique ce que le projet démontre concrètement.
 const projects = [
   {
     name: "Bataille Navale",
-    description:
-      "Jeu de bataille navale en Java : placement des navires, tours de jeu et détection de victoire, jouable en console.",
+    description: [
+      "Projet de SAE du semestre 1. Il nous a été demandé de recréer un jeu de société en Java. Avec mon partenaire, nous avons choisi de recréer la « Bataille Navale », pour pouvoir y jouer depuis le terminal.",
+    ],
     tags: ["Java"],
     url: `${GITHUB_URL}/BatailleNavale`,
     // Toutes les captures affichées en grand (pas de miniatures).
@@ -98,8 +89,9 @@ const projects = [
   },
   {
     name: "Terraria-Like",
-    description:
-      "Projet de SAE des semestres 2 et 3 : un jeu vidéo 2D en Java, inspiré de Terraria.",
+    description: [
+      "Projet de SAE des semestres 2 et 3. Nous devions créer un jeu vidéo 2D de type Terraria, dans lequel on peut miner, construire et fabriquer des objets. Au cours de votre aventure, vous rencontrerez des PNJ et de nombreux ennemis, comme le boss de fin : William Fisk !",
+    ],
     tags: ["Java"],
     url: `${GITHUB_URL}/Terraria-Like`,
     largeImages: true,
@@ -123,8 +115,10 @@ const projects = [
   },
   {
     name: "Bumple",
-    description:
-      "Projet de SAE de semestre 3 : site de gestion pour une buvette associative.",
+    description: [
+      "Projet de SAE du semestre 3. Dans le cadre d'une mise en situation professionnelle, nous avons travaillé pour un client fictif qui souhaitait moderniser la gestion de sa buvette. Le suivi manuel des commandes, des paiements en espèces et du stock pouvait entraîner des erreurs et compliquer le suivi de l'activité.",
+      "Nous avons choisi de centraliser ces opérations dans une application web et de remplacer les règlements en espèces par un compte rechargeable. Chaque client peut payer sa commande à partir de son solde.",
+    ],
     tags: ["PHP"],
     url: `${GITHUB_URL}/SiteWebBuvetteAssociative`,
     images: [
@@ -243,7 +237,7 @@ const navItems = [
   { label: "À propos", target: "about" },
   { label: "Formation", target: "formation" },
   { label: "Compétences", target: "competences" },
-  { label: "Projets", target: "portfolio", view: "projects" },
+  { label: "Projets", target: "portfolio" },
   { label: "Contact", target: "contact" },
 ];
 
@@ -374,14 +368,12 @@ const secondaryButtonClass =
   "inline-flex items-center gap-2 rounded-[3px] border border-ink px-4 py-2.5 text-sm font-medium transition-colors hover:bg-ink hover:text-paper";
 
 export default function Portfolio() {
-  const [view, setView] = useState("competencies");
   // Galerie ouverte en grand : { images, index } ou null.
   const [openGallery, setOpenGallery] = useState(null);
   const activeSection = useActiveSection(sectionIds);
 
   const onNavClick = (item) => (e) => {
     e.preventDefault();
-    if (item.view) setView(item.view);
     scrollToId(item.target);
   };
 
@@ -493,8 +485,8 @@ export default function Portfolio() {
             </p>
             <p className="max-w-2xl">
               Ce portfolio présente mes compétences de BUT à travers les projets et SAE réalisés
-              durant les trois dernières années, avec une double lecture : par compétences, ou par
-              projets.
+              durant les trois dernières années : pour chaque projet, les compétences mobilisées et
+              ce qu'il m'a permis de mettre en pratique.
             </p>
           </div>
         </section>
@@ -573,199 +565,123 @@ export default function Portfolio() {
         <hr className="border-line" />
 
         <section id="portfolio" className={sectionClass}>
-          <h2 className={`${sectionTitleClass} mb-2`}>Compétences BUT &amp; projets</h2>
-          <p className="mb-7 max-w-xl text-sm text-muted">
-            Portfolio de troisième année, parcours C — double lecture des compétences mobilisées
-            dans mes projets.
+          <h2 className={`${sectionTitleClass} mb-2`}>Projets</h2>
+          <p className="mb-8 max-w-xl text-sm text-muted">
+            Mes projets et SAE de BUT, avec les compétences qu'ils m'ont permis de mobiliser.
           </p>
 
-          <div
-            className="mb-7 inline-flex overflow-hidden rounded-[3px] border border-ink text-xs sm:text-sm"
-            role="group"
-            aria-label="Choisir la lecture du portfolio"
-          >
-            {[
-              { id: "competencies", label: "Lecture par compétences" },
-              { id: "projects", label: "Lecture par projets" },
-            ].map((option, i) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={view === option.id}
-                onClick={() => setView(option.id)}
-                className={`px-3 py-2 font-medium transition-colors sm:px-4 ${
-                  i > 0 ? "border-l border-ink" : ""
-                } ${
-                  view === option.id
-                    ? "bg-ink text-paper"
-                    : "bg-paper text-ink hover:bg-surface-hover"
-                }`}
+          <div className="grid gap-5">
+            {projects.map((p) => (
+              <article
+                className="grid gap-6 rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)] lg:gap-7"
+                key={p.name}
               >
-                {option.label}
-              </button>
+                {/* Image */}
+                <div className="flex flex-col gap-2">
+                  {(p.largeImages ? p.images : p.images.slice(0, 1)).map((img, i) => (
+                    <button
+                      type="button"
+                      key={img.src}
+                      onClick={() => setOpenGallery({ images: p.images, index: i })}
+                      className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
+                      aria-label={`Agrandir l'image : ${img.alt}`}
+                    >
+                      <img
+                        src={img.thumb ?? img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                          img.position ?? "object-center"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  {!p.largeImages && p.images.length > 1 && (
+                    <ul
+                      className="grid gap-2"
+                      style={{
+                        gridTemplateColumns: `repeat(${Math.min(p.images.length - 1, 5)}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {p.images.slice(1).map((img, i) => (
+                        <li key={img.src}>
+                          <button
+                            type="button"
+                            onClick={() => setOpenGallery({ images: p.images, index: i + 1 })}
+                            className="group block w-full overflow-hidden rounded-[3px] border border-line bg-surface-hover transition-colors hover:border-muted"
+                            aria-label={`Agrandir l'image : ${img.alt}`}
+                          >
+                            <img
+                              src={img.thumb ?? img.src}
+                              alt=""
+                              loading="lazy"
+                              className={`aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                                img.position ?? "object-center"
+                              }`}
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!p.largeImages && p.images.length > 1 && (
+                    <p className="font-mono text-xs text-muted">
+                      {p.images.length} captures — cliquez pour agrandir
+                    </p>
+                  )}
+                </div>
+
+                {/* Description */}
+                <div className="flex flex-col">
+                  <h3 className="mb-2 font-mono text-lg font-semibold">{p.name}</h3>
+                  <div className="mb-4 space-y-3 text-sm text-muted">
+                    {p.description.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-2">
+                    {p.tags.map((t) => (
+                      <span className={tagClass} key={t}>
+                        {t}
+                      </span>
+                    ))}
+                    <a
+                      className="ml-auto inline-flex items-center gap-1.5 rounded-[3px] border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Voir le code de ${p.name} sur GitHub`}
+                    >
+                      <GithubIcon size={14} /> Code
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Compétences */}
+                <div className="border-t border-line pt-5 md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+                  <h4 className="mb-3 font-mono text-xs font-medium uppercase tracking-wider text-muted">
+                    Compétences mobilisées
+                  </h4>
+                  <ul className="flex flex-col gap-2.5">
+                    {p.competencies.map((code) => (
+                      <li className="flex items-baseline gap-2.5 text-[13px]" key={code}>
+                        <span className={tagAccentClass}>{code}</span>
+                        <span>
+                          {competencyByCode[code].title}
+                          {p.evidence[code] && (
+                            <span className="block italic text-accent-warm">
+                              {p.evidence[code]}
+                            </span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
             ))}
           </div>
-
-          {view === "competencies" && (
-            <div key="competencies" className="grid animate-rise gap-4 md:grid-cols-2">
-              {competencies.map((c) => {
-                const related = projects.filter((p) => p.competencies.includes(c.code));
-                return (
-                  <article
-                    className="flex flex-col rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6"
-                    key={c.code}
-                  >
-                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                      <h3 className="flex flex-wrap items-baseline gap-3">
-                        <span className="font-mono text-[13px] font-medium text-accent">
-                          {c.code}
-                        </span>
-                        <span className="text-base font-semibold sm:text-[17px]">{c.title}</span>
-                      </h3>
-                      <span className="shrink-0 font-mono text-xs text-muted">
-                        {related.length} projet{related.length > 1 ? "s" : ""}
-                      </span>
-                    </div>
-                    <p className="mb-4 text-[13px] text-muted sm:text-sm">{c.description}</p>
-                    <ul className="mt-auto flex flex-col gap-3">
-                      {related.map((p) => (
-                        <li className="border-t border-line pt-3" key={p.name}>
-                          <a
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent"
-                            href={p.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {p.name} <ArrowUpRight size={14} aria-hidden="true" />
-                          </a>
-                          {p.evidence[c.code] ? (
-                            <p className="mt-1 text-[13px] italic text-accent-warm">
-                              {p.evidence[c.code]}
-                            </p>
-                          ) : (
-                            <div className="mt-1.5 flex flex-wrap gap-1.5">
-                              {p.tags.map((t) => (
-                                <span className={tagClass} key={t}>
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-
-          {view === "projects" && (
-            <div key="projects" className="grid animate-rise gap-4">
-              {projects.map((p) => (
-                <article
-                  className="grid gap-5 rounded-[4px] border border-line p-5 transition-colors hover:border-muted sm:p-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7"
-                  key={p.name}
-                >
-                  <div className="flex flex-col gap-2">
-                    {(p.largeImages ? p.images : p.images.slice(0, 1)).map((img, i) => (
-                      <button
-                        type="button"
-                        key={img.src}
-                        onClick={() => setOpenGallery({ images: p.images, index: i })}
-                        className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
-                        aria-label={`Agrandir l'image : ${img.alt}`}
-                      >
-                        <img
-                          src={img.thumb ?? img.src}
-                          alt={img.alt}
-                          loading="lazy"
-                          className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
-                            img.position ?? "object-center"
-                          }`}
-                        />
-                      </button>
-                    ))}
-                    {!p.largeImages && p.images.length > 1 && (
-                      <ul
-                        className="grid gap-2"
-                        style={{
-                          gridTemplateColumns: `repeat(${Math.min(p.images.length - 1, 5)}, minmax(0, 1fr))`,
-                        }}
-                      >
-                        {p.images.slice(1).map((img, i) => (
-                          <li key={img.src}>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setOpenGallery({ images: p.images, index: i + 1 })
-                              }
-                              className="group block w-full overflow-hidden rounded-[3px] border border-line bg-surface-hover transition-colors hover:border-muted"
-                              aria-label={`Agrandir l'image : ${img.alt}`}
-                            >
-                              <img
-                                src={img.thumb ?? img.src}
-                                alt=""
-                                loading="lazy"
-                                className={`aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
-                                  img.position ?? "object-center"
-                                }`}
-                              />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {!p.largeImages && p.images.length > 1 && (
-                      <p className="font-mono text-xs text-muted">
-                        {p.images.length} captures — cliquez pour agrandir
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto]">
-                      <div>
-                        <h3 className="mb-1.5 font-mono text-base font-semibold">{p.name}</h3>
-                        <p className="mb-3 max-w-xl text-sm text-muted">{p.description}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {p.tags.map((t) => (
-                            <span className={tagClass} key={t}>
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <a
-                        className="inline-flex items-center gap-1.5 self-start rounded-[3px] border border-line px-3 py-1.5 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
-                        href={p.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Voir le code de ${p.name} sur GitHub`}
-                      >
-                        <GithubIcon size={14} /> Code
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    </div>
-                    <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-                      {p.competencies.map((code) => (
-                        <li className="flex items-baseline gap-2.5 text-[13px]" key={code}>
-                          <span className={tagAccentClass}>{code}</span>
-                          <span>
-                            {competencyByCode[code].title}
-                            {p.evidence[code] && (
-                              <span className="block italic text-accent-warm">
-                                {p.evidence[code]}
-                              </span>
-                            )}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
         </section>
 
         <hr className="border-line" />
