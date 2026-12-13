@@ -186,7 +186,7 @@ const skillGroups = [
       { title: "Outils", skills: ["Git", "GitHub", "IntelliJ IDEA", "PyCharm"] },
       {
         title: "Conception",
-        skills: ["UML", "MVC", "Design patterns", "Tests unitaires", "Algorithmique (BFS)"],
+        skills: ["UML", "MVC", "Design patterns", "Tests unitaires", "Algorithmique (BFS, DFS)"],
       },
       {
         title: "Systèmes et réseaux",
