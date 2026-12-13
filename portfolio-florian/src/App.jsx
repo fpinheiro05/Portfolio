@@ -3,8 +3,6 @@ import { Mail, ArrowUpRight, Download, ArrowUp, X, ChevronLeft, ChevronRight } f
 import batailleNavaleImg from "./assets/projects/bataille-navale.webp";
 import batailleNavaleThumb from "./assets/projects/bataille-navale-grille.webp";
 import terrariaLikeImg from "./assets/projects/terraria-like.webp";
-import buvetteAccueilImg from "./assets/projects/buvette-accueil.webp";
-import buvetteAssociationsImg from "./assets/projects/buvette-associations.webp";
 import batailleNavalePartieImg from "./assets/projects/bataille-navale-partie.webp";
 import terrariaCraftingImg from "./assets/projects/terraria-crafting.webp";
 import bumpleClientImg from "./assets/projects/bumple-client.webp";
@@ -76,6 +74,8 @@ const projects = [
       "Jeu de bataille navale en Java : placement des navires, tours de jeu et détection de victoire, jouable en console.",
     tags: ["Java"],
     url: `${GITHUB_URL}/BatailleNavale`,
+    // Toutes les captures affichées en grand (pas de miniatures).
+    largeImages: true,
     images: [
       {
         src: batailleNavaleImg,
@@ -102,6 +102,7 @@ const projects = [
       "Projet de SAE des semestres 2 et 3 : un jeu vidéo 2D en Java, inspiré de Terraria.",
     tags: ["Java"],
     url: `${GITHUB_URL}/Terraria-Like`,
+    largeImages: true,
     images: [
       {
         src: terrariaLikeImg,
@@ -127,16 +128,6 @@ const projects = [
     tags: ["PHP"],
     url: `${GITHUB_URL}/SiteWebBuvetteAssociative`,
     images: [
-      {
-        src: buvetteAccueilImg,
-        alt: "Bumple, page d'accueil : présentation et boutons de connexion et d'inscription",
-        position: "object-top",
-      },
-      {
-        src: buvetteAssociationsImg,
-        alt: "Bumple, liste des associations disponibles avec leur statut d'adhésion",
-        position: "object-top",
-      },
       {
         src: bumpleClientImg,
         alt: "Bumple, tableau de bord client : solde, statistiques et produits disponibles",
@@ -677,23 +668,31 @@ export default function Portfolio() {
                   key={p.name}
                 >
                   <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setOpenGallery({ images: p.images, index: 0 })}
-                      className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
-                      aria-label={`Agrandir l'image : ${p.images[0].alt}`}
-                    >
-                      <img
-                        src={p.images[0].thumb ?? p.images[0].src}
-                        alt={p.images[0].alt}
-                        loading="lazy"
-                        className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
-                          p.images[0].position ?? "object-center"
-                        }`}
-                      />
-                    </button>
-                    {p.images.length > 1 && (
-                      <ul className="grid grid-cols-5 gap-2">
+                    {(p.largeImages ? p.images : p.images.slice(0, 1)).map((img, i) => (
+                      <button
+                        type="button"
+                        key={img.src}
+                        onClick={() => setOpenGallery({ images: p.images, index: i })}
+                        className="group block overflow-hidden rounded-[3px] border border-line bg-surface-hover"
+                        aria-label={`Agrandir l'image : ${img.alt}`}
+                      >
+                        <img
+                          src={img.thumb ?? img.src}
+                          alt={img.alt}
+                          loading="lazy"
+                          className={`aspect-[2/1] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                            img.position ?? "object-center"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                    {!p.largeImages && p.images.length > 1 && (
+                      <ul
+                        className="grid gap-2"
+                        style={{
+                          gridTemplateColumns: `repeat(${Math.min(p.images.length - 1, 5)}, minmax(0, 1fr))`,
+                        }}
+                      >
                         {p.images.slice(1).map((img, i) => (
                           <li key={img.src}>
                             <button
@@ -717,7 +716,7 @@ export default function Portfolio() {
                         ))}
                       </ul>
                     )}
-                    {p.images.length > 1 && (
+                    {!p.largeImages && p.images.length > 1 && (
                       <p className="font-mono text-xs text-muted">
                         {p.images.length} captures — cliquez pour agrandir
                       </p>
